@@ -1043,7 +1043,7 @@ $ trdsql -driver postgres -dsn "dbname=test" "SELECT t.c1,t.c2,c.name FROM test.
 To create a table from a file, use "CREATE TABLE ... AS SELECT...".
 
 ```console
-trdsql -driver postgres -dns "dbname=test" "CREATE TABLE fruits (id, name) AS SELECT c1::int, c2 FROM fruits.csv "
+trdsql -driver postgres -dsn "dbname=test" "CREATE TABLE fruits (id, name) AS SELECT c1::int, c2 FROM fruits.csv "
 ```
 
 ```console
@@ -1119,6 +1119,20 @@ trdsql -ih "SELECT id, \`name\` FROM testdata/header.csv"
 trdsql -ih "SELECT id, \`name\` FROM testdata/header.csv WHERE id = '1'"
 trdsql -ih "SELECT id, count(id) FROM testdata/header.csv GROUP BY id"
 trdsql -ih "SELECT id, \`name\` FROM testdata/header.csv ORDER BY id LIMIT 10"
+```
+
+To use a suggested `SELECT` to import rows, put it after `CREATE TABLE … AS`
+for a new table, or after `INSERT INTO …` for an existing table. Give SQLite a
+database filename with `-dsn` so the table survives between commands. Without
+a filename, the default SQLite database is in memory.
+
+For example, from the repository root, create a table in a new database file
+and then append rows from another CSV with the same columns:
+
+```console
+trdsql -dsn fruits.db -ih "CREATE TABLE fruits AS SELECT id, name FROM testdata/header.csv"
+trdsql -dsn fruits.db -ih "INSERT INTO fruits (id, name) SELECT id, name FROM more-fruits.csv"
+trdsql -dsn fruits.db "SELECT id, name FROM fruits ORDER BY id"
 ```
 
 ###  5.6. <a name='configuration'></a>Configuration
