@@ -962,6 +962,19 @@ Apple,3
 > [!NOTE]
 > the available functions and their syntax depend on the driver you have chosen (mysql or postgres or sqlite). The default one is sqlite.
 
+CSV fields are imported as text. To sort a column containing integer values
+numerically in SQLite, cast it in `ORDER BY`. The cast changes the sort key,
+not the displayed field, so values such as `02` retain their leading zero.
+
+For a CSV whose second column contains `1`, `11`, and `02`:
+
+```console
+trdsql "SELECT * FROM scores.csv ORDER BY CAST(c2 AS INTEGER)"
+```
+
+The rows sort by `1`, `02`, `11` with the cast, instead of `02`, `1`,
+`11` with `ORDER BY c2` alone.
+
 ###  5.2. <a name='join'></a>JOIN
 
 The SQL JOIN can be used.
