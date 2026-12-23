@@ -980,6 +980,22 @@ Melon,2
 Apple,3
 ```
 
+If the input has a CSV header (`-ih`), quote column names containing spaces or
+other characters that require SQL identifier quoting. For example, with the
+default SQLite driver:
+
+```console
+$ printf 'First Name,Order ID\nAlice,123\n' | trdsql -ih -oh 'SELECT "First Name", "Order ID" FROM -'
+First Name,Order ID
+Alice,123
+```
+
+SQLite accepts either double quotes or backticks for identifiers. PostgreSQL uses
+double quotes (also needed to preserve mixed-case identifiers), and MySQL uses
+backticks by default. In a POSIX shell, enclosing the SQL argument in single
+quotes passes either kind of identifier quote to the database unchanged.
+Identifier quotes are different from SQL string literals.
+
 > [!NOTE]
 > the available functions and their syntax depend on the driver you have chosen (mysql or postgres or sqlite). The default one is sqlite.
 
